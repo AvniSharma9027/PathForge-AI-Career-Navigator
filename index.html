@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PathForge AI — Career & Skill-Gap Navigator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(23, 30, 48, 0.78);
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; }
+    .logo span { background: linear-gradient(90deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h2 { font-size: 1.15rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 14px; }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      margin-top: 20px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    /* Output Section */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: var(--text); margin-bottom: 8px; }
+
+    .dashboard { display: none; flex-direction: column; gap: 20px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; color: var(--accent); }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill-have {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .pill-miss {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .roadmap-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+    .roadmap-item.done { opacity: 0.6; border-color: rgba(16, 185, 129, 0.4); }
+    .roadmap-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--success); cursor: pointer; }
+    .week-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 650px) { .project-grid { grid-template-columns: 1fr; } }
+    .project-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 12px;
+    }
+    .project-card h4 { color: #c7d2fe; margin-bottom: 6px; font-size: 0.95rem; }
+    .project-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 50px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">🚀 <span>PathForge AI</span></div>
+      <div class="badge">AI-Powered Career & Skill-Gap Navigator</div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT PANEL: USER PROFILE INPUT -->
+      <div class="card">
+        <h2>🎯 Student Career Profile</h2>
+        <p style="font-size: 0.83rem; color: var(--muted); line-height: 1.4;">
+          Enter your current skills & goal to discover where you stand, what skills you lack, and your next actionable steps.
+        </p>
+
+        <label>Your Name</label>
+        <input type="text" id="userName" placeholder="e.g., Avni Sharma" value="Avni Sharma" />
+
+        <label>Current Academic Year / Background</label>
+        <select id="userStage">
+          <option value="2nd Year B.Tech CSE">2nd Year B.Tech CSE</option>
+          <option value="1st Year Undergraduate">1st Year Undergraduate</option>
+          <option value="3rd Year Undergraduate">3rd Year Undergraduate</option>
+          <option value="Final Year / Job Seeker">Final Year / Job Seeker</option>
+        </select>
+
+        <label>Target Career Role</label>
+        <select id="targetRole">
+          <option value="Full Stack Web Developer">Full Stack Web Developer</option>
+          <option value="AI / Machine Learning Engineer">AI / Machine Learning Engineer</option>
+          <option value="Data Analyst">Data Analyst</option>
+          <option value="Software Development Engineer (SDE)">Software Development Engineer (SDE)</option>
+          <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+        </select>
+
+        <label>Your Current Skills (comma separated)</label>
+        <textarea id="currentSkills" rows="3" placeholder="e.g., HTML, CSS, JavaScript, Python, C++">HTML, CSS, JavaScript, Python, C++</textarea>
+        <div class="chips">
+          <span class="chip" onclick="addSkill('React')">+ React</span>
+          <span class="chip" onclick="addSkill('Node.js')">+ Node.js</span>
+          <span class="chip" onclick="addSkill('SQL')">+ SQL</span>
+          <span class="chip" onclick="addSkill('Git & GitHub')">+ Git & GitHub</span>
+          <span class="chip" onclick="addSkill('DSA')">+ DSA</span>
+          <span class="chip" onclick="addSkill('Machine Learning')">+ Machine Learning</span>
+        </div>
+
+        <label>Gemini API Key (Optional — leave blank for Built-in AI Engine)</label>
+        <input type="password" id="apiKey" placeholder="AIzaSy... (Optional)" />
+
+        <button class="btn" onclick="analyzeCareer()">✨ Generate AI Career Roadmap</button>
+      </div>
+
+      <!-- RIGHT PANEL: AI OUTPUT DASHBOARD -->
+      <div class="card">
+        <div id="emptyState" class="empty-state">
+          <h3>Ready to Map Your Career Journey</h3>
+          <p>Fill out your profile on the left and click <b>"Generate AI Career Roadmap"</b> to get your personalized skill-gap analysis, readiness score, and project plan.</p>
+        </div>
+
+        <div id="loader" class="loader">
+          🤖 AI is analyzing your skill profile against industry benchmarks...
+        </div>
+
+        <div id="dashboard" class="dashboard">
+          <!-- 3 Key Metrics -->
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Career Readiness</div>
+              <div class="stat-val" id="readinessScore">0%</div>
+              <div class="progress-bar"><div class="progress-fill" id="readinessBar"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Matched Skills</div>
+              <div class="stat-val" id="matchedCount" style="color: var(--success);">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Skill Gaps Identified</div>
+              <div class="stat-val" id="missingCount" style="color: var(--warning);">0</div>
+            </div>
+          </div>
+
+          <!-- Q1 & Q2: Where I stand & What I need -->
+          <div>
+            <h2>📊 1. Skill-Gap Analysis (Where You Stand vs. Target Role)</h2>
+            <p id="aiSummary" style="font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5;"></p>
+            <div style="margin-bottom: 10px;">
+              <strong style="font-size: 0.82rem; color: #6ee7b7;">✅ Skills You Already Have:</strong>
+              <div class="pill-group" id="matchedPills"></div>
+            </div>
+            <div>
+              <strong style="font-size: 0.82rem; color: #fca5a5;">🎯 Missing Skills to Acquire:</strong>
+              <div class="pill-group" id="missingPills"></div>
+            </div>
+          </div>
+
+          <!-- Q3: What should I do next (Interactive Roadmap) -->
+          <div>
+            <h2>🗺️ 2. Personalized 4-Week Action Roadmap (Check tasks to update Readiness)</h2>
+            <div id="roadmapList"></div>
+          </div>
+
+          <!-- Portfolio Projects -->
+          <div>
+            <h2>💻 3. Recommended Portfolio Projects</h2>
+            <div class="project-grid" id="projectGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROLE_DATA = {
+      "Full Stack Web Developer": {
+        required: ["HTML", "CSS", "JavaScript", "React", "Node.js", "Express", "SQL", "MongoDB", "Git & GitHub", "REST APIs"],
+        roadmap: [
+          { week: "Week 1", task: "Master Modern JavaScript (ES6+), Async/Await, and Git/GitHub version control workflows." },
+          { week: "Week 2", task: "Build component-driven UIs with React (Hooks, State Management, API fetching)." },
+          { week: "Week 3", task: "Develop scalable backend REST APIs using Node.js, Express, and JWT Authentication." },
+          { week: "Week 4", task: "Integrate SQL/MongoDB databases and deploy a full-stack capstone project live." }
+        ],
+        projects: [
+          { title: "AI-Powered Expense & Budget Tracker", desc: "Full-stack app with Node.js/Express backend, auth, interactive analytics heatmap, and smart spending alerts." },
+          { title: "Real-Time Collaborative Task Board", desc: "Kanban board using React, Node.js, and WebSockets with role-based access and cloud deployment." }
+        ]
+      },
+      "AI / Machine Learning Engineer": {
+        required: ["Python", "NumPy", "Pandas", "Machine Learning", "Deep Learning", "PyTorch", "SQL", "Git & GitHub", "LLM APIs"],
+        roadmap: [
+          { week: "Week 1", task: "Strengthen Python data manipulation using NumPy, Pandas, and Matplotlib." },
+          { week: "Week 2", task: "Implement supervised & unsupervised ML algorithms with Scikit-Learn." },
+          { week: "Week 3", task: "Learn Neural Networks, NLP fundamentals, and prompt engineering with LLM APIs." },
+          { week: "Week 4", task: "Build and deploy an end-to-end RAG / AI assistant web application." }
+        ],
+        projects: [
+          { title: "Smart Resume & Skill-Gap Analyzer", desc: "NLP-driven web app that parses student resumes and computes cosine similarity against job descriptions." },
+          { title: "Predictive Student Performance Dashboard", desc: "ML regression/classification pipeline predicting academic risks with visual feature importance." }
+        ]
+      },
+      "Data Analyst": {
+        required: ["Python", "SQL", "Excel", "Pandas", "Data Visualization", "Power BI", "Statistics", "NumPy"],
+        roadmap: [
+          { week: "Week 1", task: "Master complex SQL queries (Joins, Window Functions, CTEs) on real datasets." },
+          { week: "Week 2", task: "Perform Exploratory Data Analysis (EDA) and data cleaning with Python Pandas." },
+          { week: "Week 3", task: "Design interactive KPI dashboards in Power BI / Tableau and Matplotlib." },
+          { week: "Week 4", task: "Complete an end-to-end business case study with actionable executive insights." }
+        ],
+        projects: [
+          { title: "E-Commerce Sales & Churn Analytics", desc: "SQL + Python EDA project identifying customer retention drivers and revenue trends." },
+          { title: "Interactive Healthcare KPI Dashboard", desc: "Automated visual dashboard tracking regional metrics, anomalies, and forecasts." }
+        ]
+      },
+      "Software Development Engineer (SDE)": {
+        required: ["C++", "Python", "DSA", "OOP", "DBMS", "Operating Systems", "Git & GitHub", "System Design"],
+        roadmap: [
+          { week: "Week 1", task: "Revise Core OOP principles, STL/Collections, and Time/Space Complexity analysis." },
+          { week: "Week 2", task: "Practice Arrays, Linked Lists, Stacks, Queues, and Trees on LeetCode (30+ problems)." },
+          { week: "Week 3", task: "Master Graphs, Dynamic Programming, and core CS fundamentals (OS, DBMS, CN)." },
+          { week: "Week 4", task: "Build a clean, well-tested software project and conduct mock technical interviews." }
+        ],
+        projects: [
+          { title: "Algorithm Visualizer Web App", desc: "Interactive sorting and pathfinding visualizer built with JavaScript/C++ logic." },
+          { title: "Custom In-Memory Key-Value Store", desc: "CLI/API storage engine demonstrating hashing, caching (LRU), and concurrency." }
+        ]
+      },
+      "Cybersecurity Analyst": {
+        required: ["Networking", "Linux", "Python", "Cryptography", "Web Security", "SIEM", "Git & GitHub"],
+        roadmap: [
+          { week: "Week 1", task: "Master TCP/IP networking, DNS, HTTP/S, and Linux command-line administration." },
+          { week: "Week 2", task: "Study OWASP Top 10 web vulnerabilities (XSS, SQLi, CSRF) in sandbox labs." },
+          { week: "Week 3", task: "Write Python automation scripts for log analysis and network port scanning." },
+          { week: "Week 4", task: "Set up a home SIEM lab and document a complete vulnerability assessment report." }
+        ],
+        projects: [
+          { title: "Automated Web Vulnerability Scanner", desc: "Python security tool checking headers, SSL config, and common injection flaws." },
+          { title: "Network Packet & Log Anomaly Detector", desc: "Script analyzing authentication logs to flag brute-force patterns." }
+        ]
+      }
+    };
+
+    let baseScore = 0;
+    let totalTasks = 4;
+
+    function addSkill(skill) {
+      const box = document.getElementById("currentSkills");
+      const current = box.value.trim();
+      if (!current.toLowerCase().includes(skill.toLowerCase())) {
+        box.value = current ? current + ", " + skill : skill;
+      }
+    }
+
+    async function analyzeCareer() {
+      const name = document.getElementById("userName").value.trim() || "Student";
+      const stage = document.getElementById("userStage").value;
+      const role = document.getElementById("targetRole").value;
+      const rawSkills = document.getElementById("currentSkills").value;
+      const apiKey = document.getElementById("apiKey").value.trim();
+
+      const userSkills = rawSkills.split(",").map(s => s.trim()).filter(Boolean);
+
+      document.getElementById("emptyState").style.display = "none";
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loader").style.display = "block";
+
+      // Simulate AI reasoning delay or call Gemini API if key provided
+      if (apiKey) {
+        try {
+          const prompt = `Act as a career AI advisor. Student: ${name} (${stage}), Target Role: ${role}, Current Skills: ${userSkills.join(", ")}. Return ONLY valid JSON with keys: "summary" (2 sentences), "matched" (array of strings), "missing" (array of strings), "roadmap" (array of 4 objects with "week" and "task"), "projects" (array of 2 objects with "title" and "desc").`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const text = data.candidates[0].content.parts[0].text.replace(/```json|```/g, "").trim();
+          const aiJson = JSON.parse(text);
+          renderDashboard(name, stage, role, aiJson.matched, aiJson.missing, aiJson.roadmap, aiJson.projects, aiJson.summary);
+          return;
+        } catch (e) {
+          console.warn("API fallback triggered:", e);
+        }
+      }
+
+      setTimeout(() => {
+        const profile = ROLE_DATA[role];
+        const lowerUser = userSkills.map(s => s.toLowerCase());
+        const matched = profile.required.filter(req => lowerUser.some(u => u.includes(req.toLowerCase()) || req.toLowerCase().includes(u)));
+        const extraUser = userSkills.filter(u => !matched.some(m => m.toLowerCase() === u.toLowerCase()));
+        const allMatched = [...new Set([...matched, ...extraUser])];
+        const missing = profile.required.filter(req => !lowerUser.some(u => u.includes(req.toLowerCase()) || req.toLowerCase().includes(u)));
+
+        const summary = `Hi ${name}! As a ${stage} student targeting ${role}, you already have a solid foundation in ${matched.length} core skills. Bridging the remaining ${missing.length} industry skill gaps over the next 4 weeks will make you internship-ready.`;
+
+        renderDashboard(name, stage, role, allMatched, missing, profile.roadmap, profile.projects, summary, matched.length, profile.required.length);
+      }, 650);
+    }
+
+    function renderDashboard(name, stage, role, matched, missing, roadmap, projects, summary, coreMatchedCount, totalReqCount) {
+      document.getElementById("loader").style.display = "none";
+      document.getElementById("dashboard").style.display = "flex";
+
+      const reqTotal = totalReqCount || (matched.length + missing.length) || 1;
+      const coreMatch = coreMatchedCount !== undefined ? coreMatchedCount : matched.length;
+      baseScore = Math.min(85, Math.round((coreMatch / reqTotal) * 80));
+
+      document.getElementById("matchedCount").innerText = matched.length;
+      document.getElementById("missingCount").innerText = missing.length;
+      document.getElementById("aiSummary").innerText = summary;
+
+      document.getElementById("matchedPills").innerHTML = matched.length
+        ? matched.map(s => `<span class="pill-have">${s}</span>`).join("")
+        : `<span class="pill-miss">No skills entered yet</span>`;
+
+      document.getElementById("missingPills").innerHTML = missing.length
+        ? missing.map(s => `<span class="pill-miss">+ ${s}</span>`).join("")
+        : `<span class="pill-have">All core skills covered!</span>`;
+
+      totalTasks = roadmap.length;
+      document.getElementById("roadmapList").innerHTML = roadmap.map((item, idx) => `
+        <div class="roadmap-item" id="task-${idx}">
+          <input type="checkbox" onchange="updateReadiness()" />
+          <div>
+            <div class="week-tag">${item.week}</div>
+            <div style="font-size: 0.9rem; margin-top: 2px;">${item.task}</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("projectGrid").innerHTML = projects.map(p => `
+        <div class="project-card">
+          <h4>🛠️ ${p.title}</h4>
+          <p>${p.desc}</p>
+        </div>
+      `).join("");
+
+      updateReadiness();
+    }
+
+    function updateReadiness() {
+      const checks = document.querySelectorAll('#roadmapList input[type="checkbox"]');
+      let done = 0;
+      checks.forEach((c, idx) => {
+        const box = document.getElementById(`task-${idx}`);
+        if (c.checked) {
+          done++;
+          box.classList.add("done");
+        } else {
+          box.classList.remove("done");
+        }
+      });
+      const bonus = Math.round((done / totalTasks) * (100 - baseScore));
+      const finalScore = Math.min(100, baseScore + bonus);
+      document.getElementById("readinessScore").innerText = finalScore + "%";
+      document.getElementById("readinessBar").style.width = finalScore + "%";
+    }
+  </script>
+</body>
+</html>
